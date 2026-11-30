@@ -55,6 +55,15 @@ function saveResults(results) {
   fs.writeFileSync(RESULTS_PATH, JSON.stringify(results, null, 2), "utf-8");
 }
 
+// PWA static assets (manifest, service worker, icons) — served from public/
+// with the right content types. The service worker MUST be same-origin and
+// scope-rooted, hence served at /sw.js (not /public/sw.js).
+const STATIC_TYPES = {
+  "/manifest.webmanifest": "application/manifest+json; charset=utf-8",
+  "/sw.js": "application/javascript; charset=utf-8",
+  ".svg": "image/svg+xml",
+};
+
 async function handler(request, response) {
   const url = new URL(request.url, `http://${request.headers.host}`);
   try {
@@ -62,6 +71,20 @@ async function handler(request, response) {
       response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       response.end(fs.readFileSync(path.join(PUBLIC_DIR, "index.html")));
       return;
+    }
+    if (request.method === "GET" && url.pathname in STATIC_TYPES) {
+      response.writeHead(200, { "Content-Type": STATIC_TYPES[url.pathname] });
+      response.end(fs.readFileSync(path.join(PUBLIC_DIR, url.pathname.slice(1))));
+      return;
+    }
+    if (request.method === "GET" && url.pathname.startsWith("/icons/")) {
+      const ext = path.extname(url.pathname);
+      const type = STATIC_TYPES[ext];
+      if (type) {
+        response.writeHead(200, { "Content-Type": type });
+        response.end(fs.readFileSync(path.join(PUBLIC_DIR, url.pathname.slice(1))));
+        return;
+      }
     }
     if (request.method === "GET" && url.pathname === "/api/questions") {
       response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });

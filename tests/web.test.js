@@ -97,3 +97,23 @@ test('results roundtrip: save, list, append-only', async () => {
   assert.ok(list.body.every((entry) => entry.saved_at && entry.report.overallBalance !== undefined));
   assert.ok(second.body.total === 2);
 });
+
+
+test('PWA assets serve with correct content types', async () => {
+  const manifest = await get('/manifest.webmanifest');
+  assert.strictEqual(manifest.status, 200);
+  assert.match(manifest.text, /"name":\s*"Psychological G-Code"/);
+  const sw = await get('/sw.js');
+  assert.strictEqual(sw.status, 200);
+  assert.match(sw.text, /pgc-shell-/);
+  const icon = await get('/icons/icon-192.svg');
+  assert.strictEqual(icon.status, 200);
+  assert.match(icon.text, /<svg/);
+});
+
+test('index.html wires the manifest, icons and service worker', async () => {
+  const res = await get('/');
+  assert.match(res.text, /manifest\.webmanifest/);
+  assert.match(res.text, /serviceWorker\.register\("\/sw\.js"\)/);
+  assert.match(res.text, /viewport-fit=cover/);
+});

@@ -61,6 +61,12 @@ npm start                # → http://127.0.0.1:8787（PORT 環境變數可覆�
 逐層百分比、類別分解、建議與實踐清單），報告可一鍵保存、隨時間追蹤
 （`data/results.json`，append-only）。零相依——Node stdlib `http`。
 
+**行動版（v0.3.0）**：PWA——手機瀏覽器「加到主畫面」後全螢幕獨立執行；
+app-shell 預快取＋題库 stale-while-revalidate（`public/sw.js`）讓離線也能開啟
+作答（送出計分需連線）；觸控目標 ≥ 44px、notch 安全區、完成震動回饋。
+manifest／service worker／SVG 圖示（生命之樹輪廓）由 server 以正確
+content-type 供應。
+
 ## 📦 What's Included
 
 ### 🌀 Chakra Data (`data/chakras.json`)
@@ -170,7 +176,7 @@ viz.init();
 
 - [x] Web application with full assessment integration（v0.2.0——`npm start`）
 - [x] Save and track assessment results over time（v0.2.0——results store，append-only JSON）
-- [ ] Mobile apps for on-the-go assessment
+- [x] Mobile apps for on-the-go assessment（v0.3.0——**PWA**：安裝到主畫面、離線開啟、觸控 44px 目標、安全區、震動回饋）
 - [ ] Meditation timer with chakra/sephira focus
 - [ ] Community correspondence database
 - [ ] Advanced visualizations (3D, animated flows)

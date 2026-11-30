@@ -2,14 +2,26 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Psychological G-Code · Assessment</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#167839" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Psy G-Code" />
+<link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg" />
+<link rel="apple-touch-icon" href="/icons/icon-192.svg" />
 <style>
   :root { --ink: #1a1917; --muted: #77736b; --brand: #167839; --line: #dedcd7; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, "Microsoft JhengHei", sans-serif;
-         color: var(--ink); background: #f7f7f5; line-height: 1.55; }
-  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+         color: var(--ink); background: #f7f7f5; line-height: 1.55;
+         -webkit-tap-highlight-color: transparent; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px;
+         padding-left: max(16px, env(safe-area-inset-left));
+         padding-right: max(16px, env(safe-area-inset-right));
+         padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   h1 { font-size: 22px; margin: 8px 0 4px; }
   h2 { font-size: 17px; margin: 28px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   .hint { color: var(--muted); font-size: 13px; }
@@ -17,9 +29,18 @@
   .q { margin: 14px 0 4px; font-size: 14px; }
   .scale { display: flex; gap: 6px; flex-wrap: wrap; }
   .scale label { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px;
-                 cursor: pointer; font-size: 13px; background: #fff; }
-  .scale input { margin-right: 6px; }
+                 cursor: pointer; font-size: 13px; background: #fff; user-select: none; }
+  .scale input { margin-right: 6px; accent-color: var(--brand); }
   .scale label:has(input:checked) { border-color: var(--brand); background: #eef8f0; }
+  @media (max-width: 640px) {
+    /* 觸控目標 ≥ 44px（行動可及性）與更大的勾選面積 */
+    .scale { gap: 8px; }
+    .scale label { flex: 1 1 calc(20% - 8px); min-height: 44px;
+                   display: flex; align-items: center; justify-content: center; padding: 8px 4px; }
+    .scale input { margin: 0; position: absolute; opacity: 0; }
+    .q { font-size: 15px; }
+    button.primary { min-height: 48px; width: 100%; }
+  }
   .pillar textarea { width: 100%; min-height: 40px; border: 1px solid var(--line);
                      border-radius: 6px; padding: 6px; font: inherit; }
   button.primary { background: var(--brand); color: #fff; border: 0; border-radius: 8px;
@@ -165,12 +186,18 @@ document.getElementById("submit").onclick = async () => {
     });
     if (!res.ok) throw new Error((await res.json()).error);
     render(await res.json());
+    if (navigator.vibrate) navigator.vibrate(30); // 觸覺回饋：報告完成
   } catch (error) {
     document.getElementById("error").textContent = String(error.message || error);
   }
 };
 
 load();
+
+// PWA：註冊 service worker（app-shell 預快取＋題库 stale-while-revalidate）
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => { /* 離線殼是加分，不是依賴 */ });
+}
 </script>
 </body>
 </html>
