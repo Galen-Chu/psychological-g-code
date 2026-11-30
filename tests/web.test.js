@@ -117,3 +117,13 @@ test('index.html wires the manifest, icons and service worker', async () => {
   assert.match(res.text, /serviceWorker\.register\("\/sw\.js"\)/);
   assert.match(res.text, /viewport-fit=cover/);
 });
+
+
+test('meditation page serves with chakra picker and timer UI', async () => {
+  const res = await get('/meditation');
+  assert.strictEqual(res.status, 200);
+  assert.match(res.text, /Psychological G-Code/);
+  assert.match(res.text, /chakra-picker/);
+  assert.match(res.text, /time-remaining/);
+  assert.match(res.text, /breath/);
+});

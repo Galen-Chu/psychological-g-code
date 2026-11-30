@@ -91,6 +91,11 @@ async function handler(request, response) {
       response.end(JSON.stringify(questions));
       return;
     }
+    if (request.method === "GET" && url.pathname === "/meditation") {
+      response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      response.end(fs.readFileSync(path.join(PUBLIC_DIR, "meditation.html")));
+      return;
+    }
     if (request.method === "POST" && url.pathname === "/api/assess") {
       const payload = JSON.parse(await readBody(request));
       if (!payload.responses || typeof payload.responses !== "object") {

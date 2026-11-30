@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Psychological G-Code · Meditation · 冥想</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#167839" />
+<style>
+  :root { --ink: #1a1917; --muted: #77736b; --brand: #167839; --line: #dedcd7; --bg: #f7f7f5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Microsoft JhengHei", sans-serif;
+         color: var(--ink); background: var(--bg); line-height: 1.6; -webkit-tap-highlight-color: transparent; }
+  main { max-width: 680px; margin: 0 auto; padding: 24px 16px calc(64px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .picker { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 20px; }
+  .chip { border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; cursor: pointer;
+          font: inherit; font-size: 13px; background: #fff; user-select: none; min-height: 44px;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .chip.active { border-color: var(--brand); background: #eef8f0; }
+  .chip .sans { font-size: 11px; color: var(--muted); }
+  .durations { display: flex; gap: 6px; margin: 8px 0 20px; flex-wrap: wrap; }
+  .dur { border: 1px solid var(--line); border-radius: 8px; padding: 8px 16px; cursor: pointer;
+         font: inherit; min-height: 44px; display: flex; align-items: center; background: #fff; }
+  .dur.active { border-color: var(--brand); background: #eef8f0; font-weight: 600; }
+  .timer-display { text-align: center; margin: 32px 0 16px; }
+  .time-remaining { font-size: 72px; font-weight: 200; font-variant-numeric: tabular-nums;
+                    letter-spacing: 0.02em; }
+  .time-remaining.warning { color: #9a8700; }
+  .focus-info { text-align: center; margin: 16px 0 24px; }
+  .focus-name { font-size: 20px; font-weight: 600; }
+  .focus-location { font-size: 14px; color: var(--muted); }
+  .focus-guide { font-size: 14px; margin: 12px 0 0; max-width: 420px; margin-inline: auto;
+                 line-height: 1.7; }
+  .controls { display: flex; gap: 12px; justify-content: center; margin: 24px 0; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 10px;
+           padding: 12px 28px; min-height: 48px; min-width: 120px; background: #fff; }
+  button.primary { background: var(--brand); color: #fff; border: none; font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .progress { height: 6px; border-radius: 999px; background: #eeedea; overflow: hidden; margin: 16px 0; }
+  .progress > div { height: 100%; background: var(--brand); transition: width 1s linear; }
+  .breath { text-align: center; font-size: 16px; color: var(--brand); margin: 20px 0; min-height: 24px; }
+  a.back { display: inline-block; margin-top: 32px; color: var(--brand); text-decoration: none; }
+  #complete { display: none; text-align: center; padding: 24px; }
+  #complete h2 { color: var(--brand); }
+</style>
+</head>
+<body>
+<main>
+  <h1>🧘 Psychological G-Code · Meditation</h1>
+  <p class="hint">Chakra / Sephira focus meditation · focused breathing · breathing guide · EN + 繁體中文</p>
+
+  <section id="setup">
+    <h2 style="font-size:16px">Focus position · Focus position</h2>
+    <div class="picker" id="chakra-picker"></div>
+
+    <h2 style="font-size:16px; margin-top:20px">Duration · Duration</h2>
+    <div class="durations">
+      <button class="dur" data-min="1">1 min</button>
+      <button class="dur" data-min="3">3 min</button>
+      <button class="dur active" data-min="5">5 min</button>
+      <button class="dur" data-min="10">10 min</button>
+      <button class="dur" data-min="20">20 min</button>
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="start-btn" style="width:100%">Start Meditation · Start Meditation</button>
+    </div>
+  </section>
+
+  <section id="session" style="display:none">
+    <div class="timer-display">
+      <div class="time-remaining" id="time">05:00</div>
+    </div>
+    <div class="progress"><div id="bar" style="width:0%"></div></div>
+    <div class="breath" id="breath">Breathe in · Breathe in</div>
+    <div class="focus-info">
+      <div class="focus-name" id="fname"></div>
+      <div class="focus-location" id="floc"></div>
+      <p class="focus-guide" id="fguide"></p>
+    </div>
+    <div class="controls">
+      <button id="pause-btn">Pause · Pause</button>
+      <button id="stop-btn">End · End</button>
+    </div>
+  </section>
+
+  <section id="complete">
+    <h2>✓ Complete · Meditation Complete</h2>
+    <p id="summary" class="hint"></p>
+    <div class="controls">
+      <button class="primary" id="again-btn">Start Again · Start Again</button>
+    </div>
+  </section>
+
+  <a href="/">← Back to Assessment · Back to Assessment</a>
+</main>
+
+<script>
+const CHAKRAS = [
+  { id:'muladhara', name:'Root Base', sans:'Muladhara', loc:'Base of spine',
+    color:'#C8423B', guide:'Feel the connection between your body and the earth. With each exhale, release tension; with each inhale, absorb stability.' },
+  { id:'svadhisthana', name:'Sacrum', sans:'Svadhisthana', loc:'Below the navel',
+    color:'#E07A3F', guide:'Feel the flow of emotions and creativity. Allow feelings to pass through like water, without judgment and without clinging.' },
+  { id:'manipura', name:'Solar Plexus', sans:'Manipura', loc:'Solar plexus',
+    color:'#D9C125', guide:'Feel your core sense of power and autonomy. Each inhale strengthens your will; each exhale releases control anxiety.' },
+  { id:'anahata', name:'Heart Center', sans:'Anahata', loc:'Center of the chest',
+    color:'#419F5B', guide:'Breathe into the space of the heart. On the exhale, extend goodwill—to yourself, and to all beings.' },
+  { id:'vishuddha', name:'Throat', sans:'Vishuddha', loc:'Throat',
+    color:'#009CAD', guide:'Relax the muscles of the jaw and neck. Allow communication to flow naturally; allow authentic expression.' },
+  { id:'ajna', name:'Brow Center', sans:'Ajna', loc:'Between the eyebrows',
+    color:'#6250D6', guide:'Gaze gently into the darkness behind closed eyes. Let thoughts settle like still water; let intuition naturally arise.' },
+  { id:'sahasrara', name:'Crown', sans:'Sahasrara', loc:'Top of the head',
+    color:'#A371F7', guide:'Feel an openness above the head. Release attachment to all outcomes; simply be.' },
+];
+const BREATH_IN = 'Breathe in · Breathe in';
+const BREATH_OUT = 'Breathe out · Breathe out';
+const BREATH_HOLD = 'Hold · Hold';
+
+let selected = CHAKRAS[3]; // default: heart
+let durationMin = 5;
+let timerId = null;
+let paused = false;
+let remainingSec = 0;
+let totalSec = 0;
+let breathPhase = 0;
+let startTime = null;
+
+const $ = (id) => document.getElementById(id);
+
+function renderPicker() {
+  const p = $('chakra-picker');
+  p.innerHTML = '';
+  for (const c of CHAKRAS) {
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (c === selected ? ' active' : '');
+    chip.innerHTML = `<span>${c.name}</span><span class="sans">${c.sans}</span>`;
+    chip.onclick = () => { selected = c; renderPicker(); };
+    p.appendChild(chip);
+  }
+}
+renderPicker();
+
+document.querySelectorAll('.dur').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.dur').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    durationMin = Number(btn.dataset.min);
+  };
+});
+
+function fmt(s) {
+  const m = Math.floor(s / 60), sec = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function start() {
+  totalSec = durationMin * 60;
+  remainingSec = totalSec;
+  startTime = Date.now();
+  paused = false;
+
+  $('setup').style.display = 'none';
+  $('session').style.display = 'block';
+  $('complete').style.display = 'none';
+  $('fname').textContent = `${selected.name} (${selected.sans})`;
+  $('floc').textContent = selected.loc;
+  $('fguide').textContent = selected.guide;
+
+  if (navigator.vibrate) navigator.vibrate(50);
+  tick();
+  timerId = setInterval(tick, 1000);
+}
+
+function tick() {
+  if (paused) return;
+  remainingSec--;
+  if (remainingSec <= 0) { complete(); return; }
+  $('time').textContent = fmt(remainingSec);
+  $('time').classList.toggle('warning', remainingSec <= 30);
+  $('bar').style.width = `${((totalSec - remainingSec) / totalSec) * 100}%`;
+
+  // Breathing: 4-4-4 cycle
+  const cycle = Math.floor((totalSec - remainingSec) / 4) % 3;
+  $('breath').textContent = cycle === 0 ? BREATH_IN : cycle === 1 ? BREATH_HOLD : BREATH_OUT;
+}
+
+function complete() {
+  clearInterval(timerId);
+  timerId = null;
+  $('session').style.display = 'none';
+  $('complete').style.display = 'block';
+  const elapsed = Math.round((Date.now() - startTime) / 1000);
+  $('summary').textContent = `${selected.name} (${selected.sans}) · ${Math.floor(elapsed / 60)} min ${elapsed % 60} sec`;
+  if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+}
+
+$('start-btn').onclick = start;
+$('pause-btn').onclick = () => {
+  paused = !paused;
+  $('pause-btn').textContent = paused ? 'Continue · Continue' : 'Pause · Pause';
+};
+$('stop-btn').onclick = () => { clearInterval(timerId); timerId = null; $('session').style.display = 'none'; $('setup').style.display = 'block'; };
+$('again-btn').onclick = () => { $('complete').style.display = 'none'; $('setup').style.display = 'block'; };
+</script>
+</body>
+</html>
