@@ -177,7 +177,7 @@ viz.init();
 - [x] Web application with full assessment integration（v0.2.0——`npm start`）
 - [x] Save and track assessment results over time（v0.2.0——results store，append-only JSON）
 - [x] Mobile apps for on-the-go assessment（v0.3.0——**PWA**：安裝到主畫面、離線開啟、觸控 44px 目標、安全區、震動回饋）
-- [ ] **Phase 4：冥想計時器**（chakra/sephira focus——計時＋引導語＋對應位聚焦；chakras/sephirot JSON 直接支撐）
+- [x] **Phase 4：冥想計時器**（v0.4.0——`/meditation`：七輪聚焦＋1-20 分計時＋4-4-4 呼吸引導＋震動回饋）
 - [ ] Community correspondence database
 - [ ] Advanced visualizations (3D, animated flows)
 - [ ] API for integration with other tools
